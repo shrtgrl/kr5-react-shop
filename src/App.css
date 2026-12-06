@@ -152,3 +152,95 @@
     grid-template-columns: 1fr;
   }
 }
+
+/* ===== ПЗ 21: форма заявки ===== */
+.order-page {
+  display: grid;
+  gap: 24px;
+  margin-top: 32px;
+}
+
+.order-page__header {
+  display: grid;
+  gap: 8px;
+}
+
+.order-page__header h2,
+.order-page__header p {
+  margin: 0;
+}
+
+.order-form {
+  display: grid;
+  gap: 16px;
+  max-width: 640px;
+  padding: 20px;
+  background-color: var(--color-card);
+  border: 1px solid var(--color-border);
+  border-radius: 12px;
+}
+
+.form-field {
+  display: grid;
+  gap: 6px;
+}
+
+.form-field__label {
+  font-weight: 600;
+}
+
+.form-field__control {
+  width: 100%;
+  padding: 10px 12px;
+  font: inherit;
+  color: var(--color-text);
+  background-color: #ffffff;
+  border: 1px solid var(--color-border);
+  border-radius: 8px;
+}
+
+.form-field__control--error {
+  border-color: #b3261e;
+}
+
+.form-field__error {
+  margin: 0;
+  color: #b3261e;
+  font-size: 14px;
+}
+
+.order-form__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.order-form__submit,
+.order-form__reset {
+  padding: 10px 14px;
+  font: inherit;
+  font-weight: 600;
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.order-form__submit {
+  color: var(--color-on-primary);
+  background-color: var(--color-primary);
+  border: none;
+}
+
+.order-form__reset {
+  color: var(--color-text);
+  background-color: transparent;
+  border: 1px solid var(--color-primary);
+}
+
+.form-message {
+  margin: 0;
+  padding: 12px;
+  background-color: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: 8px;
+}
+
