@@ -133,3 +133,11 @@ export const products = [
     description: 'Дебютный альбом с «Video Games» и «Summertime Sadness», красный винил.'
   }
 ];
+
+// Жанры для фильтра: value совпадает с полем category у пластинок
+export const categories = [
+  { value: 'hiphop', label: 'Хип-хоп' },
+  { value: 'rock', label: 'Рок' },
+  { value: 'rnb', label: 'R&B' },
+  { value: 'pop', label: 'Поп' }
+];

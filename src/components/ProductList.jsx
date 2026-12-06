@@ -1,17 +1,23 @@
 import ProductCard from './ProductCard';
 
-function ProductList({ products }) {
+function ProductList({ products, onAddToCart }) {
   if (products.length === 0) {
-    return <p className="products-empty">Пластинки не найдены.</p>;
+    return (
+      <p className="products-empty">
+        По выбранным условиям пластинки не найдены.
+      </p>
+    );
   }
 
   return (
-    <section className="products-section" aria-labelledby="products-title">
-      <h2 id="products-title">Каталог пластинок</h2>
-
+    <section className="products-section" aria-label="Список пластинок">
       <div className="products-grid">
         {products.map((product) => (
-          <ProductCard key={product.id} product={product} />
+          <ProductCard
+            key={product.id}
+            product={product}
+            onAddToCart={onAddToCart}
+          />
         ))}
       </div>
     </section>
