@@ -1,6 +1,6 @@
 import { Link, NavLink } from 'react-router-dom';
 
-function Header() {
+function Header({ cartCount }) {
   const getLinkClassName = ({ isActive }) =>
     isActive ? 'site-nav__link site-nav__link--active' : 'site-nav__link';
 
@@ -26,6 +26,11 @@ function Header() {
           </NavLink>
           <NavLink to="/cart" className={getLinkClassName}>
             Корзина
+            {cartCount > 0 && (
+              <span className="site-nav__badge" aria-label={`товаров: ${cartCount}`}>
+                {cartCount}
+              </span>
+            )}
           </NavLink>
         </nav>
       </div>

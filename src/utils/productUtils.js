@@ -45,3 +45,21 @@ export function getPreparedProducts(products, query, category, sortType) {
 
   return result;
 }
+
+// Перемешивание Фишера — Йейтса: идём с конца массива и меняем
+// каждый элемент местами со случайным элементом левее него
+export function shuffleProducts(products) {
+  const result = [...products];
+
+  for (let i = result.length - 1; i > 0; i -= 1) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [result[i], result[j]] = [result[j], result[i]];
+  }
+
+  return result;
+}
+
+export function getRandomProducts(products, count) {
+  const availableProducts = products.filter((product) => product.isAvailable);
+  return shuffleProducts(availableProducts).slice(0, count);
+}
