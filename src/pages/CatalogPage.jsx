@@ -1,28 +1,53 @@
 import { useEffect, useState } from 'react';
+import { getProducts } from '../api/productsApi';
 import CatalogControls from '../components/CatalogControls';
 import ProductList from '../components/ProductList';
-import { products } from '../data/products';
 import { getPreparedProducts } from '../utils/productUtils';
 
-const ADDED_COUNT_STORAGE_KEY = 'kr5-react-shop-added-count';
+function CatalogPage({ onAddToCart, getQuantity, cartCount }) {
+  const [products, setProducts] = useState([]);
+  const [isLoading, setIsLoading] = useState(true);
+  const [error, setError] = useState('');
+  const [reloadKey, setReloadKey] = useState(0);
 
-function CatalogPage() {
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedCategory, setSelectedCategory] = useState('all');
   const [sortType, setSortType] = useState('default');
-  const [addedCount, setAddedCount] = useState(() => {
-    const savedCount = localStorage.getItem(ADDED_COUNT_STORAGE_KEY);
 
-    if (!savedCount) {
-      return 0;
+  // Загрузка товаров через API-слой
+  useEffect(() => {
+    const controller = new AbortController();
+
+    async function loadProducts() {
+      try {
+        setIsLoading(true);
+        setError('');
+
+        const loadedProducts = await getProducts({
+          signal: controller.signal
+        });
+
+        setProducts(loadedProducts);
+      } catch (err) {
+        if (err.name === 'AbortError') {
+          return;
+        }
+
+        setError(err.message || 'Не удалось загрузить товары.');
+      } finally {
+        // Отменённый запрос не должен снимать загрузку у нового запроса
+        if (!controller.signal.aborted) {
+          setIsLoading(false);
+        }
+      }
     }
 
-    return Number(savedCount) || 0;
-  });
+    loadProducts();
 
-  useEffect(() => {
-    localStorage.setItem(ADDED_COUNT_STORAGE_KEY, String(addedCount));
-  }, [addedCount]);
+    return () => {
+      controller.abort();
+    };
+  }, [reloadKey]);
 
   const visibleProducts = getPreparedProducts(
     products,
@@ -31,9 +56,8 @@ function CatalogPage() {
     sortType
   );
 
-  function handleAddToCart(product) {
-    console.log(`Пластинка добавлена: ${product.title}`);
-    setAddedCount((prevCount) => prevCount + 1);
+  function handleRetry() {
+    setReloadKey((prevKey) => prevKey + 1);
   }
 
   return (
@@ -41,11 +65,13 @@ function CatalogPage() {
       <section className="catalog-page">
         <div className="catalog-page__header">
           <h2>Каталог пластинок</h2>
+          {!isLoading && !error && (
+            <p>
+              Найдено пластинок: <strong>{visibleProducts.length}</strong>
+            </p>
+          )}
           <p>
-            Найдено пластинок: <strong>{visibleProducts.length}</strong>
-          </p>
-          <p>
-            Добавлено в корзину: <strong>{addedCount}</strong>
+            В корзине: <strong>{cartCount}</strong>
           </p>
         </div>
 
@@ -58,10 +84,26 @@ function CatalogPage() {
           onSortChange={setSortType}
         />
 
-        <ProductList
-          products={visibleProducts}
-          onAddToCart={handleAddToCart}
-        />
+        {isLoading && <p className="status-message">Загрузка пластинок...</p>}
+
+        {error && (
+          <div className="status-block">
+            <p className="status-message status-message--error">
+              Не удалось загрузить каталог. {error}
+            </p>
+            <button className="button-link" type="button" onClick={handleRetry}>
+              Попробовать снова
+            </button>
+          </div>
+        )}
+
+        {!isLoading && !error && (
+          <ProductList
+            products={visibleProducts}
+            onAddToCart={onAddToCart}
+            getQuantity={getQuantity}
+          />
+        )}
       </section>
     </main>
   );

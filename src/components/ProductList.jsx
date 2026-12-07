@@ -1,6 +1,6 @@
 import ProductCard from './ProductCard';
 
-function ProductList({ products, onAddToCart }) {
+function ProductList({ products, onAddToCart, getQuantity }) {
   if (products.length === 0) {
     return (
       <p className="products-empty">
@@ -17,6 +17,7 @@ function ProductList({ products, onAddToCart }) {
             key={product.id}
             product={product}
             onAddToCart={onAddToCart}
+            cartQuantity={getQuantity(product.id)}
           />
         ))}
       </div>
