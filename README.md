@@ -256,6 +256,15 @@ npm install
 npm run dev
 ```
 
+## Деплой
+
+Сайт: https://shrtgrl.github.io/kr5-react-shop/
+
+- сборка и публикация через GitHub Actions: `.github/workflows/deploy.yml` (при каждом push в `main`);
+- в `vite.config.js` для сборки указан `base: '/kr5-react-shop/'`, потому что сайт лежит не в корне домена;
+- `BrowserRouter` получает `basename={import.meta.env.BASE_URL}`, пути к картинкам и `products.json` тоже строятся от `BASE_URL`;
+- после сборки `index.html` копируется в `404.html`: так прямые ссылки вида `/kr5-react-shop/catalog/3` не дают ошибку 404, а открывают приложение.
+
 ## Автор
 
 Тарланов Аслан Эрзиманович, группа ЭФБО-03-25.
