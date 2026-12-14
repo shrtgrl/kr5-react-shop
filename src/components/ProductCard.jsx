@@ -1,5 +1,22 @@
+import {
+  Box,
+  Button,
+  Card,
+  CardActions,
+  CardContent,
+  CardMedia,
+  Chip,
+  Stack,
+  Typography
+} from '@mui/material';
 import { Link } from 'react-router-dom';
+import { categories } from '../data/categories';
 import { formatPrice, getFinalPrice } from '../utils/priceUtils';
+
+function getCategoryLabel(value) {
+  const category = categories.find((item) => item.value === value);
+  return category ? category.label : value;
+}
 
 function ProductCard({ product, onAddToCart, cartQuantity = 0 }) {
   const finalPrice = getFinalPrice(product);
@@ -13,52 +30,86 @@ function ProductCard({ product, onAddToCart, cartQuantity = 0 }) {
   }
 
   return (
-    <article className="product-card">
-      {hasDiscount && <span className="product-card__badge">−{product.discountPercent}%</span>}
-      {product.image && (
-        <img
-          className="product-card__image"
-          src={`${import.meta.env.BASE_URL}${product.image}`}
-          alt={`Обложка пластинки ${product.title}`}
-          width="800"
-          height="800"
-          loading="lazy"
+    <Card sx={{ height: '100%', display: 'flex', flexDirection: 'column', position: 'relative' }}>
+      {hasDiscount && (
+        <Chip
+          label={`−${product.discountPercent}%`}
+          color="secondary"
+          size="small"
+          sx={{ position: 'absolute', top: 12, left: 12, fontWeight: 700, zIndex: 1 }}
         />
       )}
 
-      <div className="product-card__body">
-        <h3 className="product-card__title">
-          <Link to={`/catalog/${product.id}`}>{product.title}</Link>
-        </h3>
-        <p className="product-card__description">
-          {product.year} · {product.description}
-        </p>
-        <p className="product-card__price">
-          {formatPrice(finalPrice)}
-          {hasDiscount && <s className="product-card__old-price">{formatPrice(product.price)}</s>}
-        </p>
-        <p className="product-card__rating">Рейтинг: {product.rating}</p>
-        <p className="product-card__status">
-          {product.isAvailable ? 'В наличии' : 'Нет в наличии'}
-        </p>
+      {product.image && (
+        <CardMedia
+          component="img"
+          image={`${import.meta.env.BASE_URL}${product.image}`}
+          alt={`Обложка пластинки ${product.title}`}
+          loading="lazy"
+          sx={{ aspectRatio: '1 / 1', objectFit: 'cover', bgcolor: '#ffffff' }}
+        />
+      )}
 
-        <div className="product-card__actions">
-          <Link className="product-card__link" to={`/catalog/${product.id}`}>
-            Подробнее
-          </Link>
-          <button
-            className={
-              cartQuantity > 0 ? 'product-card__button product-card__button--added' : 'product-card__button'
-            }
-            type="button"
-            disabled={!product.isAvailable}
-            onClick={() => onAddToCart(product)}
+      <CardContent sx={{ flexGrow: 1 }}>
+        <Typography
+          variant="h6"
+          component="h3"
+          gutterBottom
+          sx={{ fontSize: 18, lineHeight: 1.3 }}
+        >
+          <Box
+            component={Link}
+            to={`/catalog/${product.id}`}
+            sx={{ color: 'inherit', textDecoration: 'none', '&:hover': { textDecoration: 'underline' } }}
           >
-            {buttonText}
-          </button>
-        </div>
-      </div>
-    </article>
+            {product.title}
+          </Box>
+        </Typography>
+
+        <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>
+          {product.year} · {product.description}
+        </Typography>
+
+        <Typography variant="h6" component="p" sx={{ mb: 1.5 }}>
+          {formatPrice(finalPrice)}
+          {hasDiscount && (
+            <Typography
+              component="s"
+              variant="body2"
+              color="text.secondary"
+              sx={{ ml: 1 }}
+            >
+              {formatPrice(product.price)}
+            </Typography>
+          )}
+        </Typography>
+
+        <Stack direction="row" spacing={1} useFlexGap sx={{ flexWrap: 'wrap' }}>
+          <Chip label={getCategoryLabel(product.category)} size="small" variant="outlined" />
+          <Chip
+            label={product.isAvailable ? 'В наличии' : 'Нет в наличии'}
+            color={product.isAvailable ? 'success' : 'default'}
+            size="small"
+          />
+          <Chip label={`★ ${product.rating}`} size="small" variant="outlined" />
+        </Stack>
+      </CardContent>
+
+      <CardActions sx={{ px: 2, pb: 2, gap: 1, flexWrap: 'wrap' }}>
+        <Button component={Link} to={`/catalog/${product.id}`} variant="outlined">
+          Подробнее
+        </Button>
+        <Button
+          variant="contained"
+          color={cartQuantity > 0 ? 'secondary' : 'primary'}
+          disabled={!product.isAvailable}
+          onClick={() => onAddToCart(product)}
+          sx={{ ml: '0 !important' }}
+        >
+          {buttonText}
+        </Button>
+      </CardActions>
+    </Card>
   );
 }
 

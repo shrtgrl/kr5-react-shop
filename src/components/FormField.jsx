@@ -1,3 +1,7 @@
+import { TextField } from '@mui/material';
+
+// Поле формы на основе TextField: подпись, ошибка (error + helperText)
+// и связь подписи с полем MUI делает сам
 function FormField({
   label,
   name,
@@ -8,38 +12,24 @@ function FormField({
   placeholder = '',
   as = 'input'
 }) {
-  const fieldId = `order-${name}`;
-  const errorId = `${fieldId}-error`;
-
-  const commonProps = {
-    id: fieldId,
-    name,
-    value,
-    onChange,
-    placeholder,
-    'aria-invalid': error ? 'true' : undefined,
-    'aria-describedby': error ? errorId : undefined,
-    className: error ? 'form-field__control form-field__control--error' : 'form-field__control'
-  };
+  const isTextarea = as === 'textarea';
 
   return (
-    <div className="form-field">
-      <label className="form-field__label" htmlFor={fieldId}>
-        {label}
-      </label>
-
-      {as === 'textarea' ? (
-        <textarea {...commonProps} rows="4" />
-      ) : (
-        <input {...commonProps} type={type} />
-      )}
-
-      {error && (
-        <p className="form-field__error" id={errorId}>
-          {error}
-        </p>
-      )}
-    </div>
+    <TextField
+      id={`order-${name}`}
+      label={label}
+      name={name}
+      type={isTextarea ? undefined : type}
+      value={value}
+      onChange={onChange}
+      placeholder={placeholder}
+      error={Boolean(error)}
+      helperText={error || ' '}
+      multiline={isTextarea}
+      minRows={isTextarea ? 4 : undefined}
+      fullWidth
+      sx={{ bgcolor: 'background.paper' }}
+    />
   );
 }
 

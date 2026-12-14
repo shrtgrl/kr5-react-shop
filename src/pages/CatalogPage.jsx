@@ -1,6 +1,8 @@
+import { Alert, Box, Button, Chip, Stack, Typography } from '@mui/material';
 import { useEffect, useState } from 'react';
 import { getProducts } from '../api/productsApi';
 import CatalogControls from '../components/CatalogControls';
+import LoadingState from '../components/LoadingState';
 import ProductList from '../components/ProductList';
 import { getPreparedProducts } from '../utils/productUtils';
 
@@ -61,51 +63,51 @@ function CatalogPage({ onAddToCart, getQuantity, cartCount }) {
   }
 
   return (
-    <main className="app-main">
-      <section className="catalog-page">
-        <div className="catalog-page__header">
-          <h2>Каталог пластинок</h2>
+    <Stack component="section" spacing={3}>
+      <Box>
+        <Typography variant="h4" component="h2" gutterBottom>
+          Каталог пластинок
+        </Typography>
+        <Stack direction="row" spacing={1} useFlexGap sx={{ flexWrap: 'wrap' }}>
           {!isLoading && !error && (
-            <p>
-              Найдено пластинок: <strong>{visibleProducts.length}</strong>
-            </p>
+            <Chip label={`Найдено пластинок: ${visibleProducts.length}`} variant="outlined" />
           )}
-          <p>
-            В корзине: <strong>{cartCount}</strong>
-          </p>
-        </div>
+          <Chip label={`В корзине: ${cartCount}`} color="secondary" />
+        </Stack>
+      </Box>
 
-        <CatalogControls
-          searchQuery={searchQuery}
-          selectedCategory={selectedCategory}
-          sortType={sortType}
-          onSearchChange={setSearchQuery}
-          onCategoryChange={setSelectedCategory}
-          onSortChange={setSortType}
-        />
+      <CatalogControls
+        searchQuery={searchQuery}
+        selectedCategory={selectedCategory}
+        sortType={sortType}
+        onSearchChange={setSearchQuery}
+        onCategoryChange={setSelectedCategory}
+        onSortChange={setSortType}
+      />
 
-        {isLoading && <p className="status-message">Загрузка пластинок...</p>}
+      {isLoading && <LoadingState text="Загрузка пластинок..." />}
 
-        {error && (
-          <div className="status-block">
-            <p className="status-message status-message--error">
-              Не удалось загрузить каталог. {error}
-            </p>
-            <button className="button-link" type="button" onClick={handleRetry}>
+      {error && (
+        <Alert
+          severity="error"
+          action={
+            <Button color="inherit" size="small" onClick={handleRetry}>
               Попробовать снова
-            </button>
-          </div>
-        )}
+            </Button>
+          }
+        >
+          Не удалось загрузить каталог. {error}
+        </Alert>
+      )}
 
-        {!isLoading && !error && (
-          <ProductList
-            products={visibleProducts}
-            onAddToCart={onAddToCart}
-            getQuantity={getQuantity}
-          />
-        )}
-      </section>
-    </main>
+      {!isLoading && !error && (
+        <ProductList
+          products={visibleProducts}
+          onAddToCart={onAddToCart}
+          getQuantity={getQuantity}
+        />
+      )}
+    </Stack>
   );
 }
 

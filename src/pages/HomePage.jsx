@@ -1,7 +1,10 @@
+import ShuffleIcon from '@mui/icons-material/Shuffle';
+import { Alert, Box, Button, Paper, Stack, Typography } from '@mui/material';
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { getProducts } from '../api/productsApi';
 import HeroSlider from '../components/HeroSlider';
+import LoadingState from '../components/LoadingState';
 import ProductList from '../components/ProductList';
 import { getRandomProducts } from '../utils/productUtils';
 
@@ -70,63 +73,87 @@ function HomePage({ onAddToCart, getQuantity }) {
   }
 
   return (
-    <main className="app-main">
-      <div className="home-page">
-        {isLoading && <p className="status-message">Загрузка пластинок...</p>}
-        {error && <p className="status-message status-message--error">{error}</p>}
+    <Stack spacing={6}>
+      {isLoading && <LoadingState text="Загрузка пластинок..." />}
+      {error && <Alert severity="error">{error}</Alert>}
 
-        <HeroSlider slides={saleProducts} />
+      <HeroSlider slides={saleProducts} />
 
-        <section className="home-section" aria-labelledby="random-title">
-          <div className="home-section__header">
-            <div>
-              <h2 id="random-title">Случайный выбор</h2>
-              <p>Три пластинки, которые стоит послушать сегодня.</p>
-            </div>
-            <button
-              className="button-link button-link--secondary"
-              type="button"
-              onClick={handleShuffle}
-              disabled={products.length === 0}
-            >
-              Перемешать
-            </button>
-          </div>
+      <Stack component="section" spacing={2.5} aria-labelledby="random-title">
+        <Stack
+          direction="row"
+          useFlexGap
+          sx={{ flexWrap: 'wrap', gap: 1.5, justifyContent: 'space-between', alignItems: 'flex-end' }}
+        >
+          <Box>
+            <Typography id="random-title" variant="h5" component="h2">
+              Случайный выбор
+            </Typography>
+            <Typography color="text.secondary">
+              Три пластинки, которые стоит послушать сегодня.
+            </Typography>
+          </Box>
+          <Button
+            variant="outlined"
+            startIcon={<ShuffleIcon />}
+            onClick={handleShuffle}
+            disabled={products.length === 0}
+          >
+            Перемешать
+          </Button>
+        </Stack>
 
-          {!isLoading && !error && (
-            <ProductList
-              products={randomProducts}
-              onAddToCart={onAddToCart}
-              getQuantity={getQuantity}
-            />
-          )}
-        </section>
+        {!isLoading && !error && (
+          <ProductList
+            products={randomProducts}
+            onAddToCart={onAddToCart}
+            getQuantity={getQuantity}
+          />
+        )}
+      </Stack>
 
-        <section className="home-section" aria-labelledby="about-title">
-          <h2 id="about-title" className="visually-hidden">
-            Почему HeartBeat
-          </h2>
-          <ul className="advantages">
-            {advantages.map((item) => (
-              <li className="advantages__item" key={item.title}>
-                <h3>{item.title}</h3>
-                <p>{item.text}</p>
-              </li>
-            ))}
-          </ul>
-        </section>
+      <Box
+        component="section"
+        aria-label="Почему HeartBeat"
+        sx={{
+          display: 'grid',
+          gridTemplateColumns: { xs: '1fr', md: 'repeat(3, 1fr)' },
+          gap: 2
+        }}
+      >
+        {advantages.map((item) => (
+          <Paper key={item.title} sx={{ p: 3, border: 1, borderColor: 'divider' }}>
+            <Typography variant="h6" component="h3" gutterBottom>
+              {item.title}
+            </Typography>
+            <Typography color="text.secondary">{item.text}</Typography>
+          </Paper>
+        ))}
+      </Box>
 
-        <section className="home-cta">
-          <div>
-            <h2>Не нашли нужную пластинку?</h2>
-            <p>Оставьте заявку — привезём под заказ.</p>
-          </div>
-          <Link className="hero-slide__button" to="/order">
-            Оставить заявку
-          </Link>
-        </section>
-      </div>
-    </main>
+      <Paper
+        component="section"
+        sx={{
+          p: { xs: 3, md: 4 },
+          bgcolor: '#ffe9d1',
+          display: 'flex',
+          flexWrap: 'wrap',
+          gap: 2,
+          alignItems: 'center',
+          justifyContent: 'space-between'
+        }}
+      >
+        <Box>
+          <Typography variant="h5" component="h2">
+            Не нашли нужную пластинку?
+          </Typography>
+          <Typography color="text.secondary">Оставьте заявку — привезём под заказ.</Typography>
+        </Box>
+        <Button component={Link} to="/order" variant="contained" size="large">
+          Оставить заявку
+        </Button>
+      </Paper>
+    </Stack>
   );
 }
 

@@ -167,6 +167,72 @@ GET /api/products/:id
 
 В блоке `finally` загрузка снимается только для неотменённого запроса (`!controller.signal.aborted`): иначе отменённый запрос мог бы выключить индикатор загрузки, пока новый запрос ещё выполняется.
 
+## Практическая работа №24
+
+Тема: «React forms + Material UI: улучшение интерфейса, доступные формы, сообщения об ошибках и единый визуальный стиль приложения».
+
+Выполнено:
+
+- установлен Material UI;
+- установлены зависимости `@emotion/react`, `@emotion/styled`;
+- установлены иконки `@mui/icons-material`;
+- создана тема `src/theme/muiTheme.js`;
+- приложение обёрнуто в `ThemeProvider`;
+- подключён `CssBaseline`;
+- обновлён компонент `Header`;
+- обновлены карточки товаров;
+- обновлены элементы управления каталогом;
+- обновлена форма заявки;
+- ошибки формы выводятся через `error` и `helperText`;
+- сообщения формы выводятся через `Alert`;
+- состояния загрузки и ошибки отображаются через компоненты Material UI;
+- React Router и API-слой сохранены.
+
+## Тема HeartBeat
+
+В `src/theme/muiTheme.js` заданы цвета магазина из КР №4:
+
+- `primary` — тёмно-синий `#283845` (шапка, основные кнопки);
+- `secondary` — оранжевый `#ffa649` (акценты, скидки, активный пункт меню);
+- `background` — тёплый фон `#fff6ec`, карточки `#fffdf9`;
+- скругление `12px`, кнопки без капслока.
+
+Также обновлены на Material UI: футер, главная страница, страница товара, корзина и страница 404. Индикатор загрузки вынесен в компонент `src/components/LoadingState.jsx`.
+
+## Использованные компоненты Material UI
+
+- `AppBar`
+- `Toolbar`
+- `Container`
+- `Box`
+- `Stack`
+- `Card`
+- `CardContent`
+- `CardActions`
+- `CardMedia`
+- `Typography`
+- `Button`
+- `IconButton`
+- `Chip`
+- `TextField`
+- `InputAdornment`
+- `FormControl`
+- `InputLabel`
+- `Select`
+- `MenuItem`
+- `Alert`
+- `CircularProgress`
+- `Paper`
+- `Badge`
+- `Divider`
+- `Link`
+
+## Примечание по Material UI
+
+Material UI используется как слой интерфейсных компонентов. Логика приложения остаётся в React-компонентах, API-слое, утилитах и состоянии.
+
+В `App.css` остались только стили слайдера главной страницы (это собственный компонент), остальные стили заданы через тему и проп `sx`.
+
 ## Самостоятельные доработки
 
 ### Корзина
@@ -189,7 +255,7 @@ GET /api/products/:id
 ### Футер
 
 - создан компонент `src/components/Footer.jsx` с логотипом, разделами и контактами;
-- футер прижат к низу экрана: `.app` — flex-колонка высотой `100vh`, `main` растягивается через `flex: 1`.
+- футер прижат к низу экрана: корневой `Box` в `App` — flex-колонка высотой `100vh`, `main` растягивается через `flexGrow: 1`.
 
 ## Структура React-компонентов
 
@@ -218,12 +284,15 @@ kr5-react-shop/
 │   │   ├── FormField.jsx
 │   │   ├── Header.jsx
 │   │   ├── HeroSlider.jsx
+│   │   ├── LoadingState.jsx
 │   │   ├── ProductCard.jsx
 │   │   └── ProductList.jsx
 │   ├── data/
 │   │   └── categories.js
 │   ├── hooks/
 │   │   └── useCart.js
+│   ├── theme/
+│   │   └── muiTheme.js
 │   ├── pages/
 │   │   ├── CartPage.jsx
 │   │   ├── CatalogPage.jsx

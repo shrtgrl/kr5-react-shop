@@ -1,6 +1,9 @@
+import ArrowBackIcon from '@mui/icons-material/ArrowBack';
+import { Alert, Box, Button, Chip, Paper, Stack, Typography } from '@mui/material';
 import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { getProductById } from '../api/productsApi';
+import LoadingState from '../components/LoadingState';
 import { categories } from '../data/categories';
 import { formatPrice, getFinalPrice } from '../utils/priceUtils';
 
@@ -54,105 +57,127 @@ function ProductPage({ onAddToCart, getQuantity }) {
   }
 
   if (isLoading) {
-    return (
-      <main className="app-main">
-        <section className="product-page">
-          <p className="status-message">Загрузка пластинки...</p>
-        </section>
-      </main>
-    );
+    return <LoadingState text="Загрузка пластинки..." />;
   }
 
   if (error) {
     return (
-      <main className="app-main">
-        <section className="product-page">
-          <h2>Не удалось загрузить пластинку</h2>
-          <p className="status-message status-message--error">{error}</p>
-          <button className="button-link" type="button" onClick={handleRetry}>
-            Попробовать снова
-          </button>
-        </section>
-      </main>
+      <Stack spacing={2} sx={{ alignItems: 'flex-start' }}>
+        <Typography variant="h4" component="h2">
+          Не удалось загрузить пластинку
+        </Typography>
+        <Alert
+          severity="error"
+          sx={{ width: '100%' }}
+          action={
+            <Button color="inherit" size="small" onClick={handleRetry}>
+              Попробовать снова
+            </Button>
+          }
+        >
+          {error}
+        </Alert>
+      </Stack>
     );
   }
 
   if (!product) {
     return (
-      <main className="app-main">
-        <section className="product-page">
-          <h2>Пластинка не найдена</h2>
-          <p>Проверьте адрес страницы или вернитесь в каталог.</p>
-          <Link className="button-link" to="/catalog">
-            Вернуться в каталог
-          </Link>
-        </section>
-      </main>
+      <Stack spacing={2} sx={{ alignItems: 'flex-start' }}>
+        <Typography variant="h4" component="h2">
+          Пластинка не найдена
+        </Typography>
+        <Alert severity="warning" sx={{ width: '100%' }}>
+          Проверьте адрес страницы или вернитесь в каталог.
+        </Alert>
+        <Button component={Link} to="/catalog" variant="contained">
+          Вернуться в каталог
+        </Button>
+      </Stack>
     );
   }
 
+  const hasDiscount = product.discountPercent > 0;
+  const quantity = getQuantity(product.id);
+
   return (
-    <main className="app-main">
-      <section className="product-page">
-        <Link className="back-link" to="/catalog">
-          ← Назад в каталог
-        </Link>
+    <Stack spacing={3}>
+      <Button
+        component={Link}
+        to="/catalog"
+        startIcon={<ArrowBackIcon />}
+        sx={{ alignSelf: 'flex-start' }}
+      >
+        Назад в каталог
+      </Button>
 
-        <article className="product-details">
-          {product.image && (
-            <img
-              className="product-details__image"
-              src={`${import.meta.env.BASE_URL}${product.image}`}
-              alt={`Обложка пластинки ${product.title}`}
-              width="800"
-              height="800"
+      <Paper
+        component="article"
+        sx={{
+          p: { xs: 2, md: 4 },
+          border: 1,
+          borderColor: 'divider',
+          display: 'grid',
+          gridTemplateColumns: { xs: '1fr', md: '1fr 1fr' },
+          gap: 4,
+          alignItems: 'start'
+        }}
+      >
+        <Box
+          component="img"
+          src={`${import.meta.env.BASE_URL}${product.image}`}
+          alt={`Обложка пластинки ${product.title}`}
+          sx={{ width: '100%', height: 'auto', borderRadius: 3, bgcolor: '#ffffff' }}
+        />
+
+        <Stack spacing={2}>
+          <Typography variant="h4" component="h2">
+            {product.title}
+          </Typography>
+
+          <Stack direction="row" spacing={1} useFlexGap sx={{ flexWrap: 'wrap' }}>
+            <Chip label={getCategoryLabel(product.category)} variant="outlined" />
+            <Chip label={`${product.year} год`} variant="outlined" />
+            <Chip label={`★ ${product.rating}`} variant="outlined" />
+            <Chip
+              label={product.isAvailable ? 'В наличии' : 'Нет в наличии'}
+              color={product.isAvailable ? 'success' : 'default'}
             />
-          )}
+          </Stack>
 
-          <div className="product-details__content">
-            <h2>{product.title}</h2>
-            <p>{product.description}</p>
-            <p>
-              <strong>Жанр:</strong> {getCategoryLabel(product.category)}
-            </p>
-            <p>
-              <strong>Год:</strong> {product.year}
-            </p>
-            <p>
-              <strong>Цена:</strong> {formatPrice(getFinalPrice(product))}
-              {product.discountPercent > 0 && (
-                <>
-                  {' '}
-                  <s className="product-card__old-price">{formatPrice(product.price)}</s>{' '}
-                  <span className="discount-label">−{product.discountPercent}%</span>
-                </>
-              )}
-            </p>
-            <p>
-              <strong>Рейтинг:</strong> {product.rating}
-            </p>
-            <p>
-              <strong>Статус:</strong> {product.isAvailable ? 'В наличии' : 'Нет в наличии'}
-            </p>
-            <div className="product-details__actions">
-              <button
-                className="button-link"
-                type="button"
-                disabled={!product.isAvailable}
-                onClick={() => onAddToCart(product)}
-              >
-                {getQuantity(product.id) > 0
-                  ? `В корзине (${getQuantity(product.id)}) +1`
-                  : 'Добавить в корзину'}
-              </button>
-              <Link className="button-link button-link--secondary" to="/order">
-                Оставить заявку
-              </Link>
-            </div>
-          </div>
-        </article>
-      </section>
-    </main>
+          <Typography color="text.secondary">{product.description}</Typography>
+
+          <Box>
+            <Typography variant="h4" component="p">
+              {formatPrice(getFinalPrice(product))}
+            </Typography>
+            {hasDiscount && (
+              <Stack direction="row" spacing={1} sx={{ alignItems: 'center', mt: 0.5 }}>
+                <Typography component="s" color="text.secondary">
+                  {formatPrice(product.price)}
+                </Typography>
+                <Chip label={`−${product.discountPercent}%`} color="secondary" size="small" />
+              </Stack>
+            )}
+          </Box>
+
+          <Stack direction="row" spacing={1.5} useFlexGap sx={{ flexWrap: 'wrap' }}>
+            <Button
+              variant="contained"
+              size="large"
+              color={quantity > 0 ? 'secondary' : 'primary'}
+              disabled={!product.isAvailable}
+              onClick={() => onAddToCart(product)}
+            >
+              {quantity > 0 ? `В корзине (${quantity}) +1` : 'Добавить в корзину'}
+            </Button>
+            <Button component={Link} to="/order" variant="outlined" size="large">
+              Оставить заявку
+            </Button>
+          </Stack>
+        </Stack>
+      </Paper>
+    </Stack>
   );
 }
 
