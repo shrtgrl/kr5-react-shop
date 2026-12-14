@@ -1,3 +1,13 @@
+import SearchIcon from '@mui/icons-material/Search';
+import {
+  FormControl,
+  InputAdornment,
+  InputLabel,
+  MenuItem,
+  Paper,
+  Select,
+  TextField
+} from '@mui/material';
 import { categories } from '../data/categories';
 
 function CatalogControls({
@@ -9,51 +19,70 @@ function CatalogControls({
   onSortChange
 }) {
   return (
-    <section className="catalog-controls" aria-label="Управление каталогом">
-      <div className="catalog-controls__group">
-        <label htmlFor="catalog-search">Поиск пластинки</label>
-        <input
-          id="catalog-search"
-          className="catalog-controls__input"
-          type="search"
-          placeholder="Исполнитель или альбом"
-          value={searchQuery}
-          onChange={(event) => onSearchChange(event.target.value)}
-        />
-      </div>
+    <Paper
+      component="section"
+      aria-label="Управление каталогом"
+      sx={{
+        p: 2,
+        display: 'grid',
+        gridTemplateColumns: { xs: '1fr', md: '2fr 1fr 1fr' },
+        gap: 2,
+        bgcolor: '#ffe9d1'
+      }}
+    >
+      <TextField
+        id="catalog-search"
+        label="Поиск пластинки"
+        type="search"
+        placeholder="Исполнитель или альбом"
+        value={searchQuery}
+        onChange={(event) => onSearchChange(event.target.value)}
+        sx={{ bgcolor: 'background.paper' }}
+        slotProps={{
+          input: {
+            startAdornment: (
+              <InputAdornment position="start">
+                <SearchIcon />
+              </InputAdornment>
+            )
+          }
+        }}
+      />
 
-      <div className="catalog-controls__group">
-        <label htmlFor="category-filter">Жанр</label>
-        <select
+      <FormControl sx={{ bgcolor: 'background.paper' }}>
+        <InputLabel id="category-filter-label">Жанр</InputLabel>
+        <Select
+          labelId="category-filter-label"
           id="category-filter"
-          className="catalog-controls__select"
+          label="Жанр"
           value={selectedCategory}
           onChange={(event) => onCategoryChange(event.target.value)}
         >
-          <option value="all">Все жанры</option>
+          <MenuItem value="all">Все жанры</MenuItem>
           {categories.map((category) => (
-            <option key={category.value} value={category.value}>
+            <MenuItem key={category.value} value={category.value}>
               {category.label}
-            </option>
+            </MenuItem>
           ))}
-        </select>
-      </div>
+        </Select>
+      </FormControl>
 
-      <div className="catalog-controls__group">
-        <label htmlFor="sort-select">Сортировка</label>
-        <select
+      <FormControl sx={{ bgcolor: 'background.paper' }}>
+        <InputLabel id="sort-select-label">Сортировка</InputLabel>
+        <Select
+          labelId="sort-select-label"
           id="sort-select"
-          className="catalog-controls__select"
+          label="Сортировка"
           value={sortType}
           onChange={(event) => onSortChange(event.target.value)}
         >
-          <option value="default">По умолчанию</option>
-          <option value="price-asc">Сначала дешевле</option>
-          <option value="price-desc">Сначала дороже</option>
-          <option value="title-asc">По названию А–Я</option>
-        </select>
-      </div>
-    </section>
+          <MenuItem value="default">По умолчанию</MenuItem>
+          <MenuItem value="price-asc">Сначала дешевле</MenuItem>
+          <MenuItem value="price-desc">Сначала дороже</MenuItem>
+          <MenuItem value="title-asc">По названию А–Я</MenuItem>
+        </Select>
+      </FormControl>
+    </Paper>
   );
 }
 

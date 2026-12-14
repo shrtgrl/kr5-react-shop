@@ -1,3 +1,6 @@
+import ChevronLeftIcon from '@mui/icons-material/ChevronLeft';
+import ChevronRightIcon from '@mui/icons-material/ChevronRight';
+import { Button, IconButton } from '@mui/material';
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { formatPrice, getFinalPrice } from '../utils/priceUtils';
@@ -70,13 +73,16 @@ function HeroSlider({ slides }) {
                 {formatPrice(getFinalPrice(product))}
                 <s>{formatPrice(product.price)}</s>
               </p>
-              <Link
-                className="hero-slide__button"
+              <Button
+                component={Link}
                 to={`/catalog/${product.id}`}
+                variant="contained"
+                color="secondary"
+                size="large"
                 tabIndex={index === activeIndex ? 0 : -1}
               >
                 Смотреть пластинку
-              </Link>
+              </Button>
             </div>
 
             <img
@@ -90,22 +96,20 @@ function HeroSlider({ slides }) {
         ))}
       </div>
 
-      <button
+      <IconButton
         className="hero-slider__arrow hero-slider__arrow--prev"
-        type="button"
         aria-label="Предыдущий слайд"
         onClick={showPrevious}
       >
-        ‹
-      </button>
-      <button
+        <ChevronLeftIcon />
+      </IconButton>
+      <IconButton
         className="hero-slider__arrow hero-slider__arrow--next"
-        type="button"
         aria-label="Следующий слайд"
         onClick={showNext}
       >
-        ›
-      </button>
+        <ChevronRightIcon />
+      </IconButton>
 
       <div className="hero-slider__dots">
         {slides.map((product, index) => (

@@ -1,3 +1,4 @@
+import { Alert, Box, Button, Paper, Stack, Typography } from '@mui/material';
 import { useEffect, useState } from 'react';
 import FormField from '../components/FormField';
 import { validateOrderForm } from '../utils/formValidation';
@@ -33,6 +34,7 @@ function OrderPage() {
   const [formData, setFormData] = useState(loadDraft);
   const [isSubmitted, setIsSubmitted] = useState(false);
   const [formMessage, setFormMessage] = useState('');
+  const [messageType, setMessageType] = useState('success');
 
   const errors = validateOrderForm(formData);
   const isFormValid = Object.keys(errors).length === 0;
@@ -58,11 +60,13 @@ function OrderPage() {
     setIsSubmitted(true);
 
     if (!isFormValid) {
+      setMessageType('error');
       setFormMessage('Проверьте поля формы.');
       return;
     }
 
     console.table(formData);
+    setMessageType('success');
     setFormMessage('Заявка подготовлена. Данные выведены в консоль.');
 
     localStorage.removeItem(ORDER_DRAFT_STORAGE_KEY);
@@ -78,14 +82,23 @@ function OrderPage() {
   }
 
   return (
-    <main className="app-main">
-      <section className="order-page">
-        <div className="order-page__header">
-          <h2>Заявка на пластинку</h2>
-          <p>Заполните форму. Данные сохраняются как черновик в браузере.</p>
-        </div>
+    <Stack component="section" spacing={3} sx={{ maxWidth: 720 }}>
+      <Box>
+        <Typography variant="h4" component="h2" gutterBottom>
+          Заявка на пластинку
+        </Typography>
+        <Typography color="text.secondary">
+          Заполните форму. Данные сохраняются как черновик в браузере.
+        </Typography>
+      </Box>
 
-        <form className="order-form" onSubmit={handleSubmit} noValidate>
+      <Paper
+        component="form"
+        onSubmit={handleSubmit}
+        noValidate
+        sx={{ p: { xs: 2, md: 3 }, border: 1, borderColor: 'divider' }}
+      >
+        <Stack spacing={1}>
           <FormField
             label="Имя"
             name="name"
@@ -125,23 +138,23 @@ function OrderPage() {
             as="textarea"
           />
 
-          <div className="order-form__actions">
-            <button className="order-form__submit" type="submit">
+          <Stack direction="row" spacing={1.5} useFlexGap sx={{ flexWrap: 'wrap', pt: 1 }}>
+            <Button type="submit" variant="contained" size="large">
               Отправить заявку
-            </button>
-            <button className="order-form__reset" type="button" onClick={handleReset}>
+            </Button>
+            <Button type="button" variant="outlined" size="large" onClick={handleReset}>
               Очистить черновик
-            </button>
-          </div>
+            </Button>
+          </Stack>
 
           {formMessage && (
-            <p className="form-message" aria-live="polite">
+            <Alert severity={messageType} aria-live="polite" sx={{ mt: 2 }}>
               {formMessage}
-            </p>
+            </Alert>
           )}
-        </form>
-      </section>
-    </main>
+        </Stack>
+      </Paper>
+    </Stack>
   );
 }
 

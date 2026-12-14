@@ -1,26 +1,5 @@
-/* Палитра HeartBeat (та же, что в КР №4) */
+/* Палитра HeartBeat — используется в CSS слайдера; в MUI те же цвета заданы в src/theme/muiTheme.js */
 :root {
-  --color-bg: #fff6ec;
-  --color-text: #283845;
-  --color-muted: #5d6b78;
   --color-primary: #283845;
-  --color-on-primary: #ffa649;
   --color-accent: #ffa649;
-  --color-border: #ebd3b8;
-  --color-surface: #ffe9d1;
-  --color-card: #fffdf9;
-}
-
-*,
-*::before,
-*::after {
-  box-sizing: border-box;
-}
-
-body {
-  margin: 0;
-  font-family: system-ui, -apple-system, "Segoe UI", Arial, sans-serif;
-  line-height: 1.5;
-  color: var(--color-text);
-  background-color: var(--color-bg);
 }
